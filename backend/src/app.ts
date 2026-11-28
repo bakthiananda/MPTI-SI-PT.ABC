@@ -1,4 +1,6 @@
-import express, { type Express, type Request, type Response } from 'express';
+import express, { type Express, type Request, type Response, type NextFunction } from 'express';
+import hirings from './routes/hirings.ts';
+import employees from './routes/employees.ts';
 
 const app: Express = express();
 const port = 3000;
@@ -23,7 +25,7 @@ const port = 3000;
 // GET    /hirings/exams/credentials/{application-id}
 // POST   /hirings/exams/results
 // -- Untuk verifikasi hasil ujian
-// PATCH  /hirings/exams/results
+// PATCH  /hirings/exams/results/{application-id}
 // GET    /hirings/exams/results
 // GET    /hirings/exams/results/{application-id}
 //
@@ -56,7 +58,10 @@ const port = 3000;
 // PUT    /employees/terminations/{termination-id}
 // POST   /employees/terminate
 
-app.get('/', (_: Request, res: Response) => {
+app.use('/hirings', hirings);
+app.use('/employees', employees);
+
+app.get('/', (_req: Request, res: Response, _next: NextFunction) => {
     res.send('Hello MPTI');
 });
 
