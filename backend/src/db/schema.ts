@@ -6,15 +6,17 @@ type AcceptanceStatus = 'tolak' | 'terima';
 // Candidates
 export const candidates = sqliteTable(
     'CalonPegawai', {
-    nik: text().notNull(),
+    nik: text().primaryKey(),
     nama: text().notNull(),
     email: text().notNull(),
     no_hp: text().notNull(),
     posisi_pilihan: text().notNull(),
-    unggah_ktp: blob({ mode: 'buffer' }),
-    unggah_ijazah: blob({ mode: 'buffer' }),
-    unggah_cv: blob({ mode: 'buffer' }),
-    unggah_surat_lamaran: blob({ mode: 'buffer' }),
+    unggah_ktp: blob(),
+    unggah_ijazah: blob(),
+    unggah_cv: blob(),
+    unggah_surat_lamaran: blob(),
+    created_at: text().$defaultFn(() => new Date().toISOString()).notNull(),
+    modified_at: text().notNull(),
 });
 
 export const candidateVerifications = sqliteTable(
@@ -24,7 +26,8 @@ export const candidateVerifications = sqliteTable(
     ada_ijazah: integer({ mode: 'boolean' }),
     ada_cv: integer({ mode: 'boolean' }),
     ada_surat_lamaran: integer({ mode: 'boolean' }),
-    status_verifikasi: text().$type<AcceptanceStatus>().notNull(),
+    status_verifikasi: text().$type<AcceptanceStatus>(),
+    modified_at: text().notNull(),
 });
 
 export const candidateCredentials = sqliteTable(
@@ -39,7 +42,7 @@ export const candidateResults = sqliteTable(
     nomor_peserta: integer().notNull(),
     nik: text().notNull(),
     nilai: integer().notNull(),
-    status_seleksi: text().$type<AcceptanceStatus>().notNull(),
+    status_seleksi: text().$type<AcceptanceStatus>(),
 }, (table) => [
     foreignKey({
         columns: [table.nomor_peserta, table.nik],
@@ -89,13 +92,13 @@ export const interviewResults = sqliteTable(
     transkrip: text().notNull(),
     catatan_pewawancara: text(),
     nilai: integer().notNull(),
-    keputusan: text().$type<AcceptanceStatus>().notNull(),
+    keputusan: text().$type<AcceptanceStatus>(),
 });
 
 export const candidateExtraDocuments = sqliteTable(
     'DokumenTambahan', {
     nik: text().references(() => candidates.nik),
-    unggah_kk: blob({ mode: 'buffer' }),
+    unggah_kk: blob(),
     no_rekening: text(),
     nama_bank: text(),
     npwp: text(),
@@ -109,7 +112,7 @@ export const newEmployeeNotices = sqliteTable(
     nama: text().notNull(),
     jabatan: text().notNull(),
     tanggal_masuk: text().notNull(),
-    // status_validasi
+    status_validasi: text().$type<AcceptanceStatus>(),
 });
 
 // Active Employees
@@ -131,9 +134,9 @@ export const employees = sqliteTable(
 export const employeeAttachments = sqliteTable(
     'LampiranPegawai', {
     nip: text().references(() => employees.nip),
-    unggah_ktp: blob({ mode: 'buffer' }).notNull(),
-    unggah_kk: blob({ mode: 'buffer' }).notNull(),
-    unggah_ijazah: blob({ mode: 'buffer' }).notNull(),
+    unggah_ktp: blob().notNull(),
+    unggah_kk: blob().notNull(),
+    unggah_ijazah: blob().notNull(),
 });
 
 export const employeePromotionOffers = sqliteTable(
@@ -144,9 +147,9 @@ export const employeePromotionOffers = sqliteTable(
     batas_konfirmasi: text().notNull(),
     tanggal_efektif: text().notNull(),
     gaji_pokok_baru: integer().notNull(),
-    status_persetujuan: text().$type<AcceptanceStatus>().notNull(),
+    status_persetujuan: text().$type<AcceptanceStatus>(),
     alasan_persetujuan: text(),
-    validasi: text().$type<AcceptanceStatus>().notNull(),
+    validasi: text().$type<AcceptanceStatus>(),
     catatan_validasi: text(),
 });
 
